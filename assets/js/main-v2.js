@@ -129,7 +129,7 @@
     let satelliteLayer = null;
     let whiteLayer = null;
     let centerMarker = null;
-    let currentMapView = 'lines'; // Track current map view: 'lines', 'transit', or 'satellite'
+    let currentMapView = 'satellite'; // Track current map view: 'lines', 'transit', or 'satellite'
 
     function initInteractiveMap() {
         const mapContainer = document.getElementById('interactive-map');
@@ -186,29 +186,8 @@
             maxZoom: 19
         });
         
-        // Agregar capa blanca por defecto (Vista de Líneas)
-        whiteLayer.addTo(interactiveMapInstance);
-        $('#interactive-map').css('background-color', '#ffffff');
-        
-        // Precargar las otras capas para evitar demora al cambiar vista
-        // Agregar brevemente con opacidad 0 para forzar descarga inicial
-        satelliteLayer.setOpacity(0);
-        transitLayer.setOpacity(0);
+        // Capa satelital por defecto
         satelliteLayer.addTo(interactiveMapInstance);
-        transitLayer.addTo(interactiveMapInstance);
-        
-        // Removerlas después de un momento (ya iniciaron la carga)
-        setTimeout(() => {
-            if (interactiveMapInstance.hasLayer(satelliteLayer)) {
-                interactiveMapInstance.removeLayer(satelliteLayer);
-            }
-            if (interactiveMapInstance.hasLayer(transitLayer)) {
-                interactiveMapInstance.removeLayer(transitLayer);
-            }
-            // Restaurar opacidad para uso posterior
-            satelliteLayer.setOpacity(1);
-            transitLayer.setOpacity(1);
-        }, 2000);
         
         // Bounds para los overlays de imagen
         const imageBounds = [
@@ -222,7 +201,7 @@
             opacity: 0,
             interactive: false,
             bubblingMouseEvents: false,
-            className: 'overlay-black'
+            className: 'overlay-white'
         });
         
         overlaySubdivisiones = L.imageOverlay(OVERLAYS.subdivisiones, imageBounds, {
