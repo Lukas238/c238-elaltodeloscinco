@@ -11,7 +11,6 @@
     function trackEvent(eventName, eventParams) {
         if (typeof gtag !== 'undefined') {
             gtag('event', eventName, eventParams);
-            console.log('GA Event:', eventName, eventParams);
         }
     }
 
@@ -25,7 +24,6 @@
         initHeroVideo();
         initMap();
         initInteractiveMap();
-        // initSlickSlider(); // Deshabilitado - ahora usamos masonry grid
         initFancybox();
         initGalleryVideos();
         initFloatingContact();
@@ -56,9 +54,7 @@
         
         if (video) {
             // Ensure video plays on load
-            video.play().catch(function(error) {
-                console.log('Video autoplay prevented:', error);
-            });
+            video.play().catch(function() {});
 
             // Pause video when not in viewport (performance)
             const observer = new IntersectionObserver((entries) => {
@@ -125,17 +121,13 @@
     // ============================================
     let interactiveMapInstance = null;
     let overlayChacras = null;
-    let overlaySubdivisiones = null;
     let satelliteLayer = null;
-    let whiteLayer = null;
     let centerMarker = null;
-    let currentMapView = 'satellite'; // Track current map view: 'lines', 'transit', or 'satellite'
 
     function initInteractiveMap() {
         const mapContainer = document.getElementById('interactive-map');
         
         if (!mapContainer || typeof L === 'undefined') {
-            console.log('Mapa interactivo no disponible');
             return;
         }
 
@@ -152,8 +144,7 @@
         
         // Rutas de las imágenes overlay
         const OVERLAYS = {
-            chacras: '/assets/images/planos/plano__chacras.png',
-            subdivisiones: '/assets/images/planos/plano__subdivisiones.png'
+            chacras: '/assets/images/planos/plano__chacras.png'
         };
         
         // Crear el mapa
@@ -174,18 +165,6 @@
             maxZoom: 19
         });
         
-        // Capa blanca (sin tiles)
-        whiteLayer = L.tileLayer('', {
-            attribution: '',
-            maxZoom: 19
-        });
-        
-        // Crear capa de tránsito (OpenStreetMap)
-        const transitLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-            maxZoom: 19
-        });
-        
         // Capa satelital por defecto
         satelliteLayer.addTo(interactiveMapInstance);
         
@@ -195,20 +174,13 @@
             [BOUNDS.north, BOUNDS.east]
         ];
         
-        // Crear ambos overlays con coordenadas exactas y rotación
+        // Crear overlay con coordenadas exactas y rotación
         // Iniciar con opacity 0 para evitar flash antes de aplicar rotación
         overlayChacras = L.imageOverlay(OVERLAYS.chacras, imageBounds, {
             opacity: 0,
             interactive: false,
             bubblingMouseEvents: false,
             className: 'overlay-white'
-        });
-        
-        overlaySubdivisiones = L.imageOverlay(OVERLAYS.subdivisiones, imageBounds, {
-            opacity: 0,
-            interactive: false,
-            bubblingMouseEvents: false,
-            className: 'overlay-black'
         });
         
         // Transformación: solo rotación (Leaflet maneja la posición)
@@ -274,10 +246,6 @@
             setTimeout(() => setupOverlayObserver(overlayChacras), 100);
         });
         
-        overlaySubdivisiones.on('add', function() {
-            setTimeout(() => setupOverlayObserver(overlaySubdivisiones), 100);
-        });
-        
         // Listeners para cuando se remueven del mapa
         overlayChacras.on('remove', function() {
             if (overlayObservers.has(overlayChacras)) {
@@ -285,28 +253,6 @@
                 overlayObservers.delete(overlayChacras);
             }
         });
-        
-        overlaySubdivisiones.on('remove', function() {
-            if (overlayObservers.has(overlaySubdivisiones)) {
-                overlayObservers.get(overlaySubdivisiones).disconnect();
-                overlayObservers.delete(overlaySubdivisiones);
-            }
-        });
-        
-        // Función para cambiar clase sin perder el transform
-        function updateOverlayColor(overlay, colorClass) {
-            if (!overlay) return;
-            
-            const element = overlay.getElement();
-            if (element) {
-                // Usar classList en lugar de reemplazar className completo
-                element.classList.remove('overlay-white', 'overlay-black');
-                element.classList.add(colorClass);
-                
-                // Re-aplicar rotación inmediatamente
-                applyRotationToOverlayDirect(element);
-            }
-        }
         
         // Mostrar overlay de chacras por defecto
         overlayChacras.addTo(interactiveMapInstance);
@@ -351,162 +297,6 @@
         
         // Check inicial
         updateMarkerVisibility();
-        
-        // Event handlers para botones de overlay
-        $('[data-overlay]').on('click', function() {
-            const overlayType = $(this).data('overlay');
-            const isCurrentlyActive = $(this).hasClass('active');
-            
-            // Track planos interaction
-            trackEvent('planos_interaction', {
-                event_category: 'Planos',
-                event_label: 'Toggle Overlay - ' + overlayType
-            });
-            
-            // Remover todos los overlays (resetear opacity para próxima vez)
-            if (interactiveMapInstance.hasLayer(overlayChacras)) {
-                overlayChacras.setOpacity(0);
-                interactiveMapInstance.removeLayer(overlayChacras);
-            }
-            if (interactiveMapInstance.hasLayer(overlaySubdivisiones)) {
-                overlaySubdivisiones.setOpacity(0);
-                interactiveMapInstance.removeLayer(overlaySubdivisiones);
-            }
-            
-            // Agregar el overlay seleccionado
-            let activeOverlay = null;
-            if (overlayType === 'chacras') {
-                overlayChacras.addTo(interactiveMapInstance);
-                activeOverlay = overlayChacras;
-            } else if (overlayType === 'subdivisiones') {
-                overlaySubdivisiones.addTo(interactiveMapInstance);
-                activeOverlay = overlaySubdivisiones;
-            }
-            
-            // Determinar el color según la vista activa registrada
-            if (activeOverlay) {
-                const colorClass = (currentMapView === 'satellite') ? 'overlay-white' : 'overlay-black';
-                
-                // Aplicar color correcto después de que el overlay esté en el mapa
-                setTimeout(() => {
-                    const element = activeOverlay.getElement();
-                    if (element) {
-                        element.classList.remove('overlay-white', 'overlay-black');
-                        element.classList.add(colorClass);
-                    }
-                }, 150);
-            }
-            
-            // Actualizar botones activos
-            $('[data-overlay]').removeClass('active');
-            $(this).addClass('active');
-            
-            if (!isCurrentlyActive) {
-                // Primer click: hacer zoom detallado
-                interactiveMapInstance.setView(CENTER, 17);
-            } else {
-                // Click en botón activo: toggle entre vista detallada y vista completa
-                const currentCenter = interactiveMapInstance.getCenter();
-                const currentZoom = interactiveMapInstance.getZoom();
-                
-                // Calcular centro del overlay (bounds del plano)
-                const overlayCenter = [
-                    (BOUNDS.north + BOUNDS.south) / 2,
-                    (BOUNDS.east + BOUNDS.west) / 2
-                ];
-                
-                // Tolerancia para comparar coordenadas
-                const tolerance = 0.0005;
-                const isCenteredOnDetail = Math.abs(currentCenter.lat - CENTER[0]) < tolerance &&
-                                          Math.abs(currentCenter.lng - CENTER[1]) < tolerance &&
-                                          currentZoom === 17;
-                
-                if (isCenteredOnDetail) {
-                    // Ya está en vista detallada, cambiar a vista completa
-                    interactiveMapInstance.setView(overlayCenter, 15);
-                } else {
-                    // No está en vista detallada, ir a vista detallada
-                    interactiveMapInstance.setView(CENTER, 17);
-                }
-            }
-        });
-        
-        // Event handlers para botones de vista de mapa
-        $('[data-mapview]').on('click', function() {
-            const viewType = $(this).data('mapview');
-            
-            // Track map view change
-            trackEvent('planos_view_change', {
-                event_category: 'Planos',
-                event_label: 'Cambio de Vista - ' + viewType
-            });
-            
-            // Actualizar la variable de vista activa
-            currentMapView = viewType;
-            
-            // Determinar qué overlay está activo
-            const activeOverlay = interactiveMapInstance.hasLayer(overlayChacras) ? overlayChacras : 
-                                  interactiveMapInstance.hasLayer(overlaySubdivisiones) ? overlaySubdivisiones : null;
-            
-            // Remover todas las capas base
-            if (interactiveMapInstance.hasLayer(satelliteLayer)) {
-                interactiveMapInstance.removeLayer(satelliteLayer);
-            }
-            if (interactiveMapInstance.hasLayer(whiteLayer)) {
-                interactiveMapInstance.removeLayer(whiteLayer);
-            }
-            if (interactiveMapInstance.hasLayer(transitLayer)) {
-                interactiveMapInstance.removeLayer(transitLayer);
-            }
-            
-            if (viewType === 'satellite') {
-                satelliteLayer.addTo(interactiveMapInstance);
-                $('#interactive-map').css('background-color', '');
-                if (activeOverlay) {
-                    updateOverlayColor(activeOverlay, 'overlay-white');
-                }
-            } else if (viewType === 'transit') {
-                transitLayer.addTo(interactiveMapInstance);
-                $('#interactive-map').css('background-color', '');
-                if (activeOverlay) {
-                    updateOverlayColor(activeOverlay, 'overlay-black');
-                }
-            } else {
-                whiteLayer.addTo(interactiveMapInstance);
-                $('#interactive-map').css('background-color', '#ffffff');
-                if (activeOverlay) {
-                    updateOverlayColor(activeOverlay, 'overlay-black');
-                }
-            }
-            
-            // Actualizar botones activos
-            $('[data-mapview]').removeClass('active');
-            $(this).addClass('active');
-        });
-        
-        console.log('Mapa interactivo inicializado con overlays y controles de capa base');
-    }
-
-    // ============================================
-    // Slick Slider Initialization
-    // ============================================
-    function initSlickSlider() {
-        if (typeof $.fn.slick !== 'undefined' && $('.gallery-slider').length) {
-            $('.gallery-slider').slick({
-                dots: true,
-                infinite: true,
-                speed: 500,
-                slidesToShow: 1,
-                slidesToScroll: 1,
-                autoplay: true,
-                autoplaySpeed: 4000,
-                arrows: true,
-                fade: true,
-                cssEase: 'ease-in-out',
-                pauseOnHover: true,
-                adaptiveHeight: false
-            });
-        }
     }
 
     // ============================================
@@ -550,10 +340,6 @@
                 },
                 // Enhanced animation options
                 on: {
-                    ready: (fancybox) => {
-                        // Ensure panning animations are applied
-                        console.log('Fancybox gallery ready');
-                    },
                     reveal: (fancybox, slide) => {
                         // Track gallery interaction with detailed info
                         const mediaType = slide.type === 'html5video' ? 'video' : 'imagen';
@@ -631,22 +417,23 @@
     // ============================================
     function initGalleryVideos() {
         const videoThumbs = document.querySelectorAll('.video-thumb-player');
-        
+        if (!videoThumbs.length || !('IntersectionObserver' in window)) return;
+
+        // Solo descarga/reproduce los videos que están en pantalla
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.play().catch(() => {});
+                } else {
+                    entry.target.pause();
+                }
+            });
+        }, { rootMargin: '200px 0px' });
+
         videoThumbs.forEach(video => {
-            // Asegurar que el video esté muteado en móviles
             video.muted = true;
             video.playsInline = true;
-            
-            // Manejar el loop con transición suave
-            video.addEventListener('ended', function() {
-                this.currentTime = 0;
-                this.play();
-            });
-            
-            // Intentar reproducir el video (algunos navegadores requieren interacción)
-            video.play().catch(err => {
-                console.log('Autoplay prevented:', err);
-            });
+            observer.observe(video);
         });
     }
 
