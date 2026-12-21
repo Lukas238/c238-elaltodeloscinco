@@ -1,12 +1,51 @@
 (function () {
     'use strict';
 
+    // Orientación cardinal: reemplaza el nombre de la dirección por una brújula que apunta hacia ella
+    const DIRS = { noreste: 45, noroeste: 315, sureste: 135, suroeste: 225, norte: 0, este: 90, sur: 180, oeste: 270 };
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function cardinalIcon(name, deg) {
+        const wrap = document.createElement('span');
+        wrap.className = 'imm-cardinal';
+        wrap.setAttribute('role', 'img');
+        wrap.setAttribute('aria-label', name);
+        wrap.title = name;
+        wrap.style.setProperty('--deg', deg + 'deg');
+        wrap.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' +
+            '<circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>' +
+            '<line x1="16" y1="1.5" x2="16" y2="5" stroke="currentColor" stroke-width="1.5"/>' +
+            '<g class="imm-cardinal-needle"><path d="M16 6 L20 17 L16 14.5 L12 17 Z"/><path d="M16 26 L19 17 L16 18.5 L13 17 Z" opacity=".35"/></g>' +
+            '</svg>';
+        return wrap;
+    }
+
+    function renderCaption(el, text) {
+        const match = text.match(new RegExp('\\b(' + Object.keys(DIRS).join('|') + ')\\b', 'i'));
+        el.textContent = '';
+        if (!match) {
+            el.textContent = text;
+            return;
+        }
+        const name = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+        let rest = text.replace(match[0], '').replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
+        if (/^Vista(\s+(?!aérea).*)?$/i.test(rest)) rest = rest.replace(/^Vista\s*/i, '');
+        el.appendChild(cardinalIcon(name, DIRS[match[1].toLowerCase()]));
+        if (rest) el.appendChild(document.createTextNode(rest));
+    }
+
     // Explorador de orientación (Ubicación)
     const stage = document.querySelector('[data-explorer]');
     if (stage) {
         const img = stage.querySelector('.imm-stage-img');
         const link = stage.querySelector('.imm-stage-link');
         const buttons = stage.querySelectorAll('.imm-compass button');
+
+        buttons.forEach(btn => {
+            const label = btn.querySelector('span');
+            btn.setAttribute('aria-label', label.textContent);
+            renderCaption(label, label.textContent);
+        });
 
         buttons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -43,7 +82,7 @@
                 caption: a.dataset.caption,
                 isVideo: !!video,
                 thumb: video ? video.getAttribute('poster') : a.querySelector('img').getAttribute('src'),
-                preview: video ? video.querySelector('source').getAttribute('src') : null
+                preview: video ? (a.dataset.hd || video.querySelector('source').getAttribute('src')) : null
             };
         });
 
@@ -51,15 +90,34 @@
         const vid = viewer.querySelector('.imm-viewer-video');
         const caption = viewer.querySelector('.imm-viewer-caption');
         const indexEl = viewer.querySelector('.imm-viewer-index');
-        const bar = viewer.querySelector('.imm-viewer-progress span');
         const timerBar = viewer.querySelector('.imm-viewer-timer span');
+        const stage = viewer.querySelector('.imm-viewer-stage');
         const rail = viewer.querySelector('.imm-thumbs');
         const pad = n => String(n).padStart(2, '0');
         const IMAGE_MS = 6000;
+        const VIDEO_MS = 10000;
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let current = 0;
         let elapsed = 0;
         let inView = false;
+        let hovering = false;
+        let extended = false;
+        let userPaused = false;
+        let playPending = false;
+
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.playsInline = true;
+
+        // Evita llamadas superpuestas a play(); si el navegador bloquea el autoplay, se muestra el botón ▶
+        function playSafe() {
+            if (playPending || !vid.paused || userPaused) return;
+            playPending = true;
+            vid.play()
+                .then(() => viewer.classList.remove('needs-play'))
+                .catch(() => viewer.classList.add('needs-play'))
+                .finally(() => { playPending = false; });
+        }
 
         viewer.querySelector('.imm-viewer-total').textContent = pad(items.length);
 
@@ -84,6 +142,9 @@
             current = (i + items.length) % items.length;
             const item = items[current];
             elapsed = 0;
+            extended = false;
+            userPaused = false;
+            viewer.classList.remove('needs-play', 'user-paused');
             timerBar.style.width = '0%';
             viewer.classList.add('is-changing');
 
@@ -91,18 +152,22 @@
                 if (item.isVideo) {
                     vid.poster = item.thumb;
                     vid.src = item.preview;
-                    if (isActive()) vid.play().catch(() => {});
+                    vid.load();
+                    if (isActive()) playSafe();
                     viewer.classList.add('is-video');
                 } else {
                     vid.pause();
                     vid.removeAttribute('src');
                     img.src = item.anchor.getAttribute('href');
                     img.alt = item.caption;
+                    img.classList.remove('kb');
+                    void img.offsetWidth;
+                    img.dataset.kb = current % 4;
+                    img.classList.add('kb');
                     viewer.classList.remove('is-video');
                 }
-                caption.textContent = item.caption;
+                renderCaption(caption, item.caption);
                 indexEl.textContent = pad(current + 1);
-                bar.style.width = ((current + 1) / items.length * 100) + '%';
                 viewer.classList.remove('is-changing');
             }, 180);
 
@@ -117,7 +182,22 @@
         viewer.querySelectorAll('[data-step]').forEach(btn => {
             btn.addEventListener('click', () => show(current + Number(btn.dataset.step)));
         });
-        viewer.querySelector('.imm-viewer-open').addEventListener('click', () => items[current].anchor.click());
+        // Videos: clic = play/pausa en el mismo visor; imágenes: clic = ampliar
+        viewer.querySelector('.imm-viewer-open').addEventListener('click', () => {
+            if (!items[current].isVideo) {
+                items[current].anchor.click();
+                return;
+            }
+            if (vid.paused) {
+                userPaused = false;
+                viewer.classList.remove('user-paused');
+                playSafe();
+            } else {
+                userPaused = true;
+                viewer.classList.add('user-paused');
+                vid.pause();
+            }
+        });
 
         // Flechas del teclado solo cuando la galería está en pantalla
         new IntersectionObserver(e => { inView = e[0].isIntersecting; }, { threshold: 0.4 }).observe(viewer);
@@ -137,7 +217,9 @@
             x0 = null;
         });
 
-        // Autoplay: imágenes cada IMAGE_MS, videos hasta que terminan
+        // Autoplay: imágenes IMAGE_MS, videos hasta VIDEO_MS; con el cursor encima se pausa (el video sigue hasta el final)
+        stage.addEventListener('mouseenter', () => { hovering = true; viewer.classList.add('is-paused'); });
+        stage.addEventListener('mouseleave', () => { hovering = false; viewer.classList.remove('is-paused'); });
         vid.addEventListener('ended', () => show(current + 1));
         vid.addEventListener('error', () => { items[current].isVideo = false; });
 
@@ -149,11 +231,16 @@
             const active = isActive();
 
             if (item.isVideo && vid.getAttribute('src')) {
-                if (active && vid.paused && !vid.ended) vid.play().catch(() => {});
+                if (active && vid.paused && !vid.ended) playSafe();
                 if (!active && !vid.paused) vid.pause();
-                if (vid.duration) timerBar.style.width = (vid.currentTime / vid.duration * 100) + '%';
+                if (vid.duration) {
+                    if ((hovering || userPaused) && vid.currentTime >= VIDEO_MS / 1000) extended = true;
+                    const limit = (hovering || extended || userPaused) ? vid.duration : Math.min(VIDEO_MS / 1000, vid.duration);
+                    timerBar.style.width = Math.min(vid.currentTime / limit * 100, 100) + '%';
+                    if (!hovering && !userPaused && !reducedMotion && vid.currentTime >= limit) show(current + 1);
+                }
             } else if (active && !reducedMotion) {
-                elapsed += dt;
+                if (!hovering) elapsed += dt;
                 timerBar.style.width = Math.min(elapsed / IMAGE_MS * 100, 100) + '%';
                 if (elapsed >= IMAGE_MS) show(current + 1);
             }
@@ -164,32 +251,27 @@
         show(0);
     }
 
-    // TEMPORAL: comparador de estilos para el título principal (quitar al elegir)
-    const LOCKUPS = [
-        { id: 'e', name: 'Editorial + peso' },
-        { id: 'a', name: 'Editorial' },
-        { id: 'd', name: 'Contraste de peso' }
-    ];
-    const lab = document.createElement('div');
-    lab.className = 'imm-fontlab';
-    lab.innerHTML = '<span>Título principal</span>';
-    function applyLockup(l) {
-        LOCKUPS.forEach(x => document.body.classList.toggle('lockup-' + x.id, x.id === l.id));
-        lab.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.id === l.id));
-        try { localStorage.setItem('imm-lockup', l.id); } catch (e) {}
+    // Parallax en Ubicación: la foto se desplaza más lento que la página; el panel, apenas más rápido
+    const parallaxStage = document.querySelector('.imm-stage');
+    if (parallaxStage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const layers = [
+            { el: parallaxStage.querySelector('.imm-stage-img'), speed: 0.18 },
+            { el: parallaxStage.querySelector('.imm-panel'), speed: -0.08 }
+        ];
+        let ticking = false;
+        function updateParallax() {
+            ticking = false;
+            const r = parallaxStage.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > window.innerHeight) return;
+            const offset = (r.top + r.height / 2) - window.innerHeight / 2;
+            layers.forEach(l => { if (l.el) l.el.style.transform = `translate3d(0, ${offset * -l.speed}px, 0)`; });
+        }
+        window.addEventListener('scroll', () => {
+            if (!ticking) { ticking = true; requestAnimationFrame(updateParallax); }
+        }, { passive: true });
+        window.addEventListener('resize', updateParallax);
+        updateParallax();
     }
-    LOCKUPS.forEach(l => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.dataset.id = l.id;
-        b.textContent = l.name;
-        b.addEventListener('click', () => applyLockup(l));
-        lab.appendChild(b);
-    });
-    document.body.appendChild(lab);
-    let saved = null;
-    try { saved = localStorage.getItem('imm-lockup'); } catch (e) {}
-    applyLockup(LOCKUPS.find(l => l.id === saved) || LOCKUPS[0]);
 
     // Índice lateral: sección activa
     const indexLinks = document.querySelectorAll('.imm-index a');
