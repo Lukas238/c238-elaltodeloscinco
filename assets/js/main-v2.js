@@ -507,6 +507,7 @@
     // ============================================
     function initScrollAnimations() {
         if ('IntersectionObserver' in window) {
+            document.documentElement.classList.add('js-reveal');
             const observerOptions = {
                 threshold: 0.1,
                 rootMargin: '0px 0px -50px 0px'

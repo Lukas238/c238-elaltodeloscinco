@@ -5,6 +5,7 @@
     /* Colors */
     --primary: #2c5f2d;
     --primary-dark: #1f4420;
+    --accent: #b89968;
     --dark: #1a1a1a;
     --gray-900: #2d2d2d;
     --gray-700: #4a4a4a;
@@ -15,8 +16,8 @@
     --overlay: rgba(0, 0, 0, 0.45);
     
     /* Typography */
-    --font-heading: 'Playfair Display', serif;
-    --font-body: 'Inter', sans-serif;
+    --font-heading: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Manrope', system-ui, sans-serif;
     
     /* Spacing */
     --spacing-xs: 8px;
@@ -160,7 +161,7 @@ img {
 
 .logo-text {
     font-family: var(--font-heading);
-    font-size: 1.25rem;
+    font-size: 1.45rem;
     font-weight: 600;
     color: var(--white) !important;
     transition: var(--transition);
@@ -190,7 +191,7 @@ a.logo .logo-text {
 }
 
 .header.scrolled .logo-text {
-    font-size: 1.1rem;
+    font-size: 1.3rem;
 }
 
 .nav-menu {
@@ -304,8 +305,9 @@ a.logo .logo-text {
 }
 
 .hero-title {
-    font-size: 4rem;
-    font-weight: 700;
+    font-size: 4.75rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
     margin-bottom: var(--spacing-md);
     color: var(--white);
     text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.35);
@@ -400,7 +402,7 @@ section {
 }
 
 .section-title {
-    font-size: 2.5rem;
+    font-size: 2.875rem;
     font-weight: 600;
     color: var(--gray-900);
     margin-bottom: var(--spacing-lg);
@@ -409,11 +411,10 @@ section {
 .section-title::after {
     content: '';
     display: block;
-    width: 48px;
-    height: 2px;
-    margin: 16px auto 0;
-    background-color: var(--primary);
-    opacity: 0.55;
+    width: 56px;
+    height: 1px;
+    margin: 18px auto 0;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
 }
 
 .section-lead {
@@ -479,7 +480,7 @@ section {
 }
 
 .card-sobre .card-title {
-    font-size: 1.5rem;
+    font-size: 1.75rem;
     font-weight: 600;
     color: var(--gray-900);
     margin-bottom: var(--spacing-sm);
@@ -641,7 +642,7 @@ section {
 }
 
 .card-title-mensura {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 600;
     color: var(--gray-900);
     margin-bottom: var(--spacing-sm);
@@ -1216,7 +1217,7 @@ section {
 }
 
 .qr-code-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--font-heading);
     font-size: 1.5rem;
     font-weight: 600;
     color: var(--gray-900);
@@ -1259,7 +1260,8 @@ section {
    Footer
    ============================================ */
 .footer {
-    background-color: var(--gray-900);
+    background-color: #1b221c;
+    border-top: 1px solid rgba(184, 153, 104, 0.25);
     padding: var(--spacing-lg) 0;
     text-align: center;
 }
@@ -1378,7 +1380,7 @@ section {
     }
     
     .hero-title {
-        font-size: 2.5rem;
+        font-size: 3rem;
     }
     
     .hero-subtitle {
@@ -1390,7 +1392,7 @@ section {
     }
     
     .section-title {
-        font-size: 2rem;
+        font-size: 2.35rem;
     }
     
     .section-lead {
@@ -1435,7 +1437,7 @@ section {
 
 @media (max-width: 767px) {
     .hero-title {
-        font-size: 2rem;
+        font-size: 2.5rem;
     }
     
     .planos-controls-unified {
@@ -1520,9 +1522,9 @@ section {
 }
 
 @media (max-width: 576px) {
-    h1 { font-size: 2rem; }
-    h2 { font-size: 1.75rem; }
-    h3 { font-size: 1.5rem; }
+    h1 { font-size: 2.4rem; }
+    h2 { font-size: 2rem; }
+    h3 { font-size: 1.7rem; }
     
     .card-sobre,
     .card-mensura {
@@ -1655,6 +1657,124 @@ section {
     height: 100% !important;
     object-fit: contain;
 }
+
+/* ============================================
+   Depth & Texture
+   ============================================ */
+
+/* Grano sutil tipo papel + luz suave en secciones claras */
+.bg-light {
+    background-color: var(--gray-100);
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(184, 153, 104, 0.08), transparent 70%);
+}
+
+.bg-white {
+    background-image: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(44, 95, 45, 0.035), transparent 70%);
+}
+
+/* Viñeta en el hero */
+.hero-overlay {
+    box-shadow: inset 0 0 220px rgba(0, 0, 0, 0.45);
+}
+
+/* Tarjetas: leve volumen + filete superior al hover */
+.card-sobre,
+.card-mensura {
+    position: relative;
+    overflow: hidden;
+    background-image: linear-gradient(180deg, #ffffff 0%, #fcfbf8 100%);
+}
+
+.card-sobre::before,
+.card-mensura::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-sobre:hover::before,
+.card-mensura:hover::before {
+    transform: scaleX(1);
+}
+
+.card-icon,
+.card-icon-mensura,
+.feature-icon-ubicacion {
+    background: radial-gradient(circle at 30% 25%, rgba(44, 95, 45, 0.16), rgba(44, 95, 45, 0.05) 70%);
+    box-shadow: inset 0 0 0 1px rgba(44, 95, 45, 0.12);
+    transition: var(--transition);
+}
+
+.card-sobre:hover .card-icon,
+.card-mensura:hover .card-icon-mensura {
+    transform: scale(1.06);
+    box-shadow: inset 0 0 0 1px rgba(44, 95, 45, 0.2), 0 6px 18px rgba(44, 95, 45, 0.15);
+}
+
+/* Botones con brillo superior sutil */
+.btn-hero,
+.nav-link-cta,
+.btn-email-v2,
+.btn-whatsapp-v2,
+.floating-contact {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+}
+
+.btn-email-v2,
+.btn-whatsapp-v2 {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), var(--shadow-sm);
+}
+
+/* Marco interior fino en fotos y mapas */
+.horizontal-gallery-item::after,
+.masonry-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.map-container,
+.planos-map-container {
+    box-shadow: 0 0 0 1px rgba(20, 30, 20, 0.06), var(--shadow-md);
+}
+
+/* Aparición escalonada (usa `translate` para no pisar los transform de hover) */
+.js-reveal section .row > [class*="col-"],
+.js-reveal .feature-card-ubicacion,
+.js-reveal .horizontal-gallery-item,
+.js-reveal .contact-item-v2,
+.js-reveal .contact-actions-v2 > .btn {
+    opacity: 0;
+    translate: 0 18px;
+    transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform var(--transition), box-shadow var(--transition);
+}
+
+.js-reveal section.animate-in .row > [class*="col-"],
+.js-reveal section.animate-in .feature-card-ubicacion,
+.js-reveal section.animate-in .horizontal-gallery-item,
+.js-reveal section.animate-in .contact-item-v2,
+.js-reveal section.animate-in .contact-actions-v2 > .btn {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.js-reveal section :nth-child(2 of .col-md-6, .col-lg-4, .col-lg-6, .feature-card-ubicacion, .horizontal-gallery-item, .contact-item-v2, .btn) { transition-delay: 0.1s, 0.1s, 0s, 0s; }
+.js-reveal section :nth-child(3 of .col-md-6, .col-lg-4, .col-lg-6, .feature-card-ubicacion, .horizontal-gallery-item, .contact-item-v2, .btn) { transition-delay: 0.2s, 0.2s, 0s, 0s; }
+.js-reveal section :nth-child(4 of .col-md-6, .col-lg-4, .col-lg-6, .feature-card-ubicacion, .horizontal-gallery-item, .contact-item-v2, .btn) { transition-delay: 0.3s, 0.3s, 0s, 0s; }
+.js-reveal section :nth-child(5 of .col-md-6, .col-lg-4, .col-lg-6, .feature-card-ubicacion, .horizontal-gallery-item, .contact-item-v2, .btn) { transition-delay: 0.4s, 0.4s, 0s, 0s; }
 
 @media (prefers-reduced-motion: reduce) {
     html {
