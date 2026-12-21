@@ -164,6 +164,33 @@
         show(0);
     }
 
+    // TEMPORAL: comparador de estilos para el título principal (quitar al elegir)
+    const LOCKUPS = [
+        { id: 'e', name: 'Editorial + peso' },
+        { id: 'a', name: 'Editorial' },
+        { id: 'd', name: 'Contraste de peso' }
+    ];
+    const lab = document.createElement('div');
+    lab.className = 'imm-fontlab';
+    lab.innerHTML = '<span>Título principal</span>';
+    function applyLockup(l) {
+        LOCKUPS.forEach(x => document.body.classList.toggle('lockup-' + x.id, x.id === l.id));
+        lab.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.id === l.id));
+        try { localStorage.setItem('imm-lockup', l.id); } catch (e) {}
+    }
+    LOCKUPS.forEach(l => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.id = l.id;
+        b.textContent = l.name;
+        b.addEventListener('click', () => applyLockup(l));
+        lab.appendChild(b);
+    });
+    document.body.appendChild(lab);
+    let saved = null;
+    try { saved = localStorage.getItem('imm-lockup'); } catch (e) {}
+    applyLockup(LOCKUPS.find(l => l.id === saved) || LOCKUPS[0]);
+
     // Índice lateral: sección activa
     const indexLinks = document.querySelectorAll('.imm-index a');
     if ('IntersectionObserver' in window) {
