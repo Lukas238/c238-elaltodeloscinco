@@ -16,7 +16,7 @@
     --overlay: rgba(0, 0, 0, 0.45);
     
     /* Typography */
-    --font-heading: 'Cormorant Garamond', Georgia, serif;
+    --font-heading: 'Fraunces', Georgia, serif;
     --font-body: 'Manrope', system-ui, sans-serif;
     
     /* Spacing */
@@ -159,9 +159,13 @@ img {
     transition: var(--transition);
 }
 
+.header:not(.scrolled) .logo-img {
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
+}
+
 .logo-text {
     font-family: var(--font-heading);
-    font-size: 1.45rem;
+    font-size: 1.3rem;
     font-weight: 600;
     color: var(--white) !important;
     transition: var(--transition);
@@ -191,7 +195,7 @@ a.logo .logo-text {
 }
 
 .header.scrolled .logo-text {
-    font-size: 1.3rem;
+    font-size: 1.15rem;
 }
 
 .nav-menu {
@@ -305,9 +309,9 @@ a.logo .logo-text {
 }
 
 .hero-title {
-    font-size: 4.75rem;
+    font-size: 4.25rem;
     font-weight: 600;
-    letter-spacing: 0.005em;
+    letter-spacing: -0.015em;
     margin-bottom: var(--spacing-md);
     color: var(--white);
     text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45), 0 1px 4px rgba(0, 0, 0, 0.35);
@@ -402,7 +406,7 @@ section {
 }
 
 .section-title {
-    font-size: 2.875rem;
+    font-size: 2.6rem;
     font-weight: 600;
     color: var(--gray-900);
     margin-bottom: var(--spacing-lg);
@@ -480,7 +484,7 @@ section {
 }
 
 .card-sobre .card-title {
-    font-size: 1.75rem;
+    font-size: 1.55rem;
     font-weight: 600;
     color: var(--gray-900);
     margin-bottom: var(--spacing-sm);
@@ -642,7 +646,7 @@ section {
 }
 
 .card-title-mensura {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
     font-weight: 600;
     color: var(--gray-900);
     margin-bottom: var(--spacing-sm);
@@ -1380,7 +1384,7 @@ section {
     }
     
     .hero-title {
-        font-size: 3rem;
+        font-size: 2.75rem;
     }
     
     .hero-subtitle {
@@ -1392,7 +1396,7 @@ section {
     }
     
     .section-title {
-        font-size: 2.35rem;
+        font-size: 2.15rem;
     }
     
     .section-lead {
@@ -1437,7 +1441,7 @@ section {
 
 @media (max-width: 767px) {
     .hero-title {
-        font-size: 2.5rem;
+        font-size: 2.25rem;
     }
     
     .planos-controls-unified {
@@ -1522,9 +1526,9 @@ section {
 }
 
 @media (max-width: 576px) {
-    h1 { font-size: 2.4rem; }
-    h2 { font-size: 2rem; }
-    h3 { font-size: 1.7rem; }
+    h1 { font-size: 2.1rem; }
+    h2 { font-size: 1.8rem; }
+    h3 { font-size: 1.55rem; }
     
     .card-sobre,
     .card-mensura {

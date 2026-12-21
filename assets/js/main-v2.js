@@ -37,13 +37,12 @@
     // Header Scroll Effect
     // ============================================
     function initHeader() {
-        $(window).on('scroll', function() {
-            if ($(window).scrollTop() > 100) {
-                $('#header').addClass('scrolled');
-            } else {
-                $('#header').removeClass('scrolled');
-            }
-        });
+        function update() {
+            $('#header').toggleClass('scrolled', $(window).scrollTop() > 100);
+        }
+        // 'load' cubre la posición de scroll que restaura el navegador al recargar
+        $(window).on('scroll load', update);
+        update();
     }
 
     // ============================================
@@ -347,7 +346,7 @@
                         const imageUrl = slide.src || '';
                         const fileName = imageUrl.split('/').pop() || 'unknown';
                         const slideIndex = slide.index + 1; // 1-based index
-                        const totalSlides = fancybox.items.length;
+                        const totalSlides = fancybox.carousel ? fancybox.carousel.slides.length : 0;
                         
                         trackEvent('gallery_view', {
                             event_category: 'Galeria',
@@ -359,16 +358,6 @@
                             total_slides: totalSlides,
                             slide_position: slideIndex + ' de ' + totalSlides
                         });
-                        
-                        // Force layout recalculation when slide is revealed
-                        if (slide.type === 'image') {
-                            const img = slide.$el.querySelector('img');
-                            if (img && !img.complete) {
-                                img.addEventListener('load', () => {
-                                    fancybox.update();
-                                }, { once: true });
-                            }
-                        }
                     }
                 }
             });
@@ -394,19 +383,6 @@
                 Carousel: {
                     infinite: true,
                     transition: 'slide'
-                },
-                on: {
-                    reveal: (fancybox, slide) => {
-                        // Force layout recalculation when slide is revealed
-                        if (slide.type === 'image') {
-                            const img = slide.$el.querySelector('img');
-                            if (img && !img.complete) {
-                                img.addEventListener('load', () => {
-                                    fancybox.update();
-                                }, { once: true });
-                            }
-                        }
-                    }
                 }
             });
         }
@@ -443,13 +419,11 @@
     function initFloatingContact() {
         const $floatingBtn = $('#floatingContact');
 
-        $(window).on('scroll', function() {
-            if ($(window).scrollTop() > window.innerHeight * 0.5) {
-                $floatingBtn.addClass('visible');
-            } else {
-                $floatingBtn.removeClass('visible');
-            }
-        });
+        function update() {
+            $floatingBtn.toggleClass('visible', $(window).scrollTop() > window.innerHeight * 0.5);
+        }
+        $(window).on('scroll load', update);
+        update();
     }
 
     // ============================================
