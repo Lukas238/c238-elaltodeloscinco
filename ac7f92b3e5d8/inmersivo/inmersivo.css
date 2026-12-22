@@ -888,20 +888,30 @@ body.imm::after {
     transform: scale(1);
 }
 
-/* Brújula de orientación cardinal */
+/* Brújula de orientación cardinal (con letra) */
 .imm-cardinal {
     display: inline-flex;
-    vertical-align: middle;
-    width: 1.1em;
-    height: 1.1em;
-    margin-right: 0.35em;
+    align-items: center;
+    gap: 0.3em;
+    margin-right: 0.55em;
     color: var(--paper);
 }
 
 .imm-cardinal svg {
-    width: 100%;
-    height: 100%;
+    width: 1.1em;
+    height: 1.1em;
     overflow: visible;
+}
+
+.imm-cardinal-letter {
+    font-family: var(--font-body);
+    font-size: 0.55em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    padding: 0.15em 0.45em;
+    border: 1px solid rgba(200, 169, 120, 0.5);
+    border-radius: 999px;
 }
 
 .imm-cardinal-needle {
@@ -915,24 +925,9 @@ body.imm::after {
     align-items: center;
 }
 
-.imm-viewer-caption .imm-cardinal {
-    width: 1.3em;
-    height: 1.3em;
-}
-
-.imm-compass button span {
-    display: flex;
-    justify-content: center;
-}
-
-.imm-compass button .imm-cardinal {
-    width: 22px;
-    height: 22px;
-    margin: 0;
-}
-
-.imm-compass button.active .imm-cardinal {
-    color: var(--ink);
+.imm-viewer-caption .imm-cardinal svg {
+    width: 1.25em;
+    height: 1.25em;
 }
 
 /* Barra de tiempo del slide actual */

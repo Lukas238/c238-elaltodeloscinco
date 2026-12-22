@@ -1,37 +1,34 @@
 (function () {
     'use strict';
 
-    // Orientación cardinal: reemplaza el nombre de la dirección por una brújula que apunta hacia ella
-    const DIRS = { noreste: 45, noroeste: 315, sureste: 135, suroeste: 225, norte: 0, este: 90, sur: 180, oeste: 270 };
-    const SVG_NS = 'http://www.w3.org/2000/svg';
+    // Orientación cardinal: brújula con la letra de la dirección, antes del texto del caption
+    const DIRS = {
+        noreste: [45, 'NE'], noroeste: [315, 'NO'], sureste: [135, 'SE'], suroeste: [225, 'SO'],
+        norte: [0, 'N'], este: [90, 'E'], sur: [180, 'S'], oeste: [270, 'O']
+    };
 
-    function cardinalIcon(name, deg) {
+    function cardinalIcon(deg, letter) {
         const wrap = document.createElement('span');
         wrap.className = 'imm-cardinal';
-        wrap.setAttribute('role', 'img');
-        wrap.setAttribute('aria-label', name);
-        wrap.title = name;
+        wrap.setAttribute('aria-hidden', 'true');
         wrap.style.setProperty('--deg', deg + 'deg');
-        wrap.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' +
+        wrap.innerHTML = '<svg viewBox="0 0 32 32">' +
             '<circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>' +
             '<line x1="16" y1="1.5" x2="16" y2="5" stroke="currentColor" stroke-width="1.5"/>' +
             '<g class="imm-cardinal-needle"><path d="M16 6 L20 17 L16 14.5 L12 17 Z"/><path d="M16 26 L19 17 L16 18.5 L13 17 Z" opacity=".35"/></g>' +
-            '</svg>';
+            '</svg><b class="imm-cardinal-letter"></b>';
+        wrap.querySelector('b').textContent = letter;
         return wrap;
     }
 
     function renderCaption(el, text) {
-        const match = text.match(new RegExp('\\b(' + Object.keys(DIRS).join('|') + ')\\b', 'i'));
         el.textContent = '';
-        if (!match) {
-            el.textContent = text;
-            return;
+        const match = text.match(new RegExp('\\b(' + Object.keys(DIRS).join('|') + ')\\b', 'i'));
+        if (match) {
+            const [deg, letter] = DIRS[match[1].toLowerCase()];
+            el.appendChild(cardinalIcon(deg, letter));
         }
-        const name = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
-        let rest = text.replace(match[0], '').replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-        if (/^Vista(\s+(?!aérea).*)?$/i.test(rest)) rest = rest.replace(/^Vista\s*/i, '');
-        el.appendChild(cardinalIcon(name, DIRS[match[1].toLowerCase()]));
-        if (rest) el.appendChild(document.createTextNode(rest));
+        el.appendChild(document.createTextNode(text));
     }
 
     // Explorador de orientación (Ubicación)
@@ -40,12 +37,6 @@
         const img = stage.querySelector('.imm-stage-img');
         const link = stage.querySelector('.imm-stage-link');
         const buttons = stage.querySelectorAll('.imm-compass button');
-
-        buttons.forEach(btn => {
-            const label = btn.querySelector('span');
-            btn.setAttribute('aria-label', label.textContent);
-            renderCaption(label, label.textContent);
-        });
 
         buttons.forEach(btn => {
             btn.addEventListener('click', () => {
